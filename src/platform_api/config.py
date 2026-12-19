@@ -74,6 +74,8 @@ class PlatformSettings(BaseSettings):
     mlflow_tracking_uri: str = "sqlite:///mlruns.db"
     feast_repo_path: Path = Field(default_factory=lambda: _default_repo_root() / "feature_repo")
     qdrant_url: str = "http://localhost:6333"
+    qdrant_in_memory: bool = True
+    checkpointer_dsn: str = ":memory:"
     probe_external_services: bool = False
 
 
