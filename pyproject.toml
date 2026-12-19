@@ -8,6 +8,7 @@ version = "0.1.0"
 description = "End-to-end MLOps and stateful Agentic AI platform with Feast, MLflow, Fairlearn, Evidently, Prefect, LangGraph, Haystack, Qdrant, vLLM, and Databricks Asset Bundles."
 requires-python = ">=3.11"
 dependencies = [
+    "evidently>=0.7.0",
     "fairlearn>=0.10.0",
     "fastapi>=0.111.0",
     "feast>=0.40.0",
@@ -15,6 +16,7 @@ dependencies = [
     "mlflow>=2.14.0",
     "numpy>=1.26.0",
     "pandas>=2.2.0",
+    "prefect>=3.0.0",
     "pyarrow>=15.0.0",
     "pydantic>=2.7.0",
     "pydantic-settings>=2.2.0",
@@ -55,7 +57,7 @@ namespace_packages = true
 warn_unused_configs = true
 
 [[tool.mypy.overrides]]
-module = ["fairlearn.*", "sklearn.*", "shap"]
+module = ["evidently", "evidently.*", "fairlearn.*", "sklearn.*", "shap"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

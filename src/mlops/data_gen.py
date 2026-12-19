@@ -74,12 +74,20 @@ def generate_predictive_maintenance_dataset(
     error_count_24h = rng.poisson(lam=max(0.2, 1.1 + 2.0 * drift_shift), size=n_samples)
 
     # Clear physical failure score independent of facility_region to satisfy fairness gates.
+    # Under covariate shift (drift_shift != 0), operating thresholds adapt to the shifted regime
+    # so both healthy and high-risk classes remain represented for retraining.
+    temp_baseline = 72.0 + 18.0 * drift_shift
+    vib_baseline = 3.6 + 2.8 * drift_shift
+    pres_baseline = 5.2 - 1.2 * drift_shift
+    hours_baseline = 2600.0 + 600.0 * drift_shift
+    err_baseline = 1.2 + 2.0 * drift_shift
+
     risk_logit = (
-        0.18 * (temperature_c - 72.0)
-        + 1.35 * (vibration_mm_s - 3.6)
-        - 0.70 * (pressure_bar - 5.2)
-        + 0.0025 * (operating_hours - 2600.0)
-        + 0.85 * (error_count_24h - 1.2)
+        0.18 * (temperature_c - temp_baseline)
+        + 1.35 * (vibration_mm_s - vib_baseline)
+        - 0.70 * (pressure_bar - pres_baseline)
+        + 0.0025 * (operating_hours - hours_baseline)
+        + 0.85 * (error_count_24h - err_baseline)
         + rng.normal(loc=0.0, scale=0.35, size=n_samples)
     )
     failure_risk = (risk_logit > 0.45).astype(np.int64)
