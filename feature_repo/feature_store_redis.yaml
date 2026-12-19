@@ -1,0 +1,10 @@
+# Redis-backed Feast configuration for Docker Compose and Kubernetes deployments.
+project: agentic_mlops_platform
+provider: local
+registry: data/registry.db
+online_store:
+  type: redis
+  connection_string: "redis:6379"
+offline_store:
+  type: file
+entity_key_serialization_version: 3

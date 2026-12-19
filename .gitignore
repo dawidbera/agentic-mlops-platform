@@ -54,6 +54,7 @@ venv/
 .coverage
 htmlcov/
 mlruns/
+feature_repo/data/
 *.db
 *.sqlite*
 

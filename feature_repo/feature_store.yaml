@@ -1,0 +1,12 @@
+# Feast feature repository configuration.
+# Uses local SQLite online store by default for zero-infra local/CI runs;
+# switch online_store.type to "redis" with connection_string in Compose/K8s.
+project: agentic_mlops_platform
+provider: local
+registry: data/registry.db
+online_store:
+  type: sqlite
+  path: data/online_store.db
+offline_store:
+  type: file
+entity_key_serialization_version: 3

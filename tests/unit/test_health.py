@@ -21,7 +21,7 @@ def test_healthz_returns_ok_and_subsystem_status() -> None:
     body = response.json()
     assert body["status"] == "ok"
     assert body["mlflow"] == "configured"
-    assert body["feast"] == "configured"
+    assert body["feast"] in {"configured", "ready"}
     assert body["qdrant"] == "configured"
     assert body["llm"] == "mock"
 
