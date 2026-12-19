@@ -1,0 +1,21 @@
+# Local OpenAI-compatible LLM serving configuration with CPU-friendly fallback for CI.
+
+serving:
+  # Supported backends: "vllm", "llama_cpp", or "mock" (deterministic offline CI stub).
+  backend: "mock"
+  base_url: "http://localhost:8001/v1"
+  model_id: "Qwen/Qwen2.5-3B-Instruct"
+  max_tokens: 512
+  temperature: 0.1
+  timeout_seconds: 30
+
+vllm_engine:
+  # GPU memory fraction cap for local single-GPU development workstations.
+  gpu_memory_utilization: 0.85
+  max_model_len: 4096
+  dtype: "auto"
+
+cpu_fallback:
+  enabled: true
+  llama_cpp_threads: 4
+  n_ctx: 2048

@@ -1,0 +1,19 @@
+# Quality, fairness, and drift thresholds enforced across training and monitoring flows.
+
+model_registry:
+  default_model_name: "predictive_maintenance"
+  champion_alias: "champion"
+  challenger_alias: "challenger"
+
+quality_gates:
+  # Minimum F1 score required before promoting a candidate model to challenger/champion.
+  min_f1: 0.80
+  min_roc_auc: 0.82
+  # Maximum allowed demographic parity difference reported by Fairlearn.
+  max_demographic_parity_diff: 0.10
+
+drift_monitoring:
+  # Population Stability Index (PSI) threshold above which automated retraining is triggered.
+  psi_retrain_threshold: 0.25
+  ks_pvalue_threshold: 0.05
+  dataset_drift_share_threshold: 0.30
