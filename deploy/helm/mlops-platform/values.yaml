@@ -1,0 +1,32 @@
+# Default configuration values for the mlops-platform Helm release.
+replicaCount: 2
+
+image:
+  repository: ghcr.io/dawidbera/agentic-mlops-platform
+  pullPolicy: IfNotPresent
+  tag: "0.1.0"
+
+service:
+  type: ClusterIP
+  port: 8000
+
+resources:
+  requests:
+    cpu: "250m"
+    memory: "512Mi"
+  limits:
+    cpu: "1000m"
+    memory: "2Gi"
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 75
+
+env:
+  # Point to in-cluster MLflow, Qdrant, and PostgreSQL checkpointer services.
+  PLATFORM_MLFLOW_TRACKING_URI: "http://mlflow:5000"
+  PLATFORM_QDRANT_URL: "http://qdrant:6333"
+  PLATFORM_QDRANT_IN_MEMORY: "false"
+  PLATFORM_CHECKPOINTER_DSN: "postgresql://platform:platform_dev@postgres:5432/platform"

@@ -1,0 +1,65 @@
+# Databricks Asset Bundle (DAB) defining training, drift monitoring, and batch scoring jobs.
+bundle:
+  name: agentic-mlops-platform
+
+variables:
+  mlflow_experiment_name:
+    description: Shared MLflow experiment path inside the Databricks workspace.
+    default: "/Shared/agentic-mlops-platform/predictive-maintenance"
+  catalog_schema:
+    description: Unity Catalog schema for telemetry and batch prediction Delta tables.
+    default: "main.predictive_maintenance"
+
+resources:
+  jobs:
+    training_job:
+      name: "[${bundle.target}] Predictive Maintenance Training & Fairlearn Gate"
+      tasks:
+        - task_key: train_and_register
+          python_wheel_task:
+            package_name: agentic_mlops_platform
+            entry_point: mlops.flows
+            parameters:
+              - "--experiment"
+              - "${var.mlflow_experiment_name}"
+          new_cluster:
+            spark_version: "15.4.x-cpu-ml-scala2.12"
+            node_type_id: "i3.xlarge"
+            num_workers: 1
+
+    drift_monitor_job:
+      name: "[${bundle.target}] Evidently Drift Monitor & Retrain Trigger"
+      schedule:
+        quartz_cron_expression: "0 0 * * * ?"
+        timezone_id: "UTC"
+      tasks:
+        - task_key: evaluate_psi_drift
+          python_wheel_task:
+            package_name: agentic_mlops_platform
+            entry_point: mlops.drift_monitor
+          new_cluster:
+            spark_version: "15.4.x-cpu-ml-scala2.12"
+            node_type_id: "i3.xlarge"
+            num_workers: 1
+
+    batch_scoring_job:
+      name: "[${bundle.target}] Champion Batch Scoring"
+      tasks:
+        - task_key: score_champion_batch
+          python_wheel_task:
+            package_name: agentic_mlops_platform
+            entry_point: mlops.train_sklearn
+            parameters:
+              - "--target-table"
+              - "${var.catalog_schema}.batch_predictions"
+          new_cluster:
+            spark_version: "15.4.x-cpu-ml-scala2.12"
+            node_type_id: "i3.xlarge"
+            num_workers: 2
+
+targets:
+  dev:
+    mode: development
+    default: true
+  prod:
+    mode: production

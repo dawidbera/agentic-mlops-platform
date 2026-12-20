@@ -1,0 +1,6 @@
+apiVersion: v2
+name: mlops-platform
+description: Helm chart for the Agentic MLOps Platform FastAPI gateway and MLOps workers.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
