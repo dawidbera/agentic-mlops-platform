@@ -1,0 +1,70 @@
+name: Scheduled Drift Monitor & Retrain
+
+on:
+  schedule:
+    # Run drift evaluation daily at 02:00 UTC.
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      force_retrain:
+        description: "Force candidate retraining even when PSI is below threshold"
+        required: false
+        default: "false"
+        type: boolean
+
+jobs:
+  drift-check-and-retrain:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .
+
+      - name: Run Evidently drift check and Prefect retraining flow
+        env:
+          FORCE_RETRAIN: ${{ github.event.inputs.force_retrain || 'false' }}
+          PREFECT_SERVER_ANALYTICS_ENABLED: "false"
+        run: |
+          python - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+          from mlops.data_gen import generate_predictive_maintenance_dataset
+          from mlops.flows import retrain_pipeline_flow
+
+          force = os.environ.get("FORCE_RETRAIN", "false").lower() == "true"
+          ref_df = generate_predictive_maintenance_dataset(n_samples=450, seed=42)
+          cur_df = generate_predictive_maintenance_dataset(n_samples=350, seed=99, drift_shift=1.2 if force else 0.0)
+          res = retrain_pipeline_flow(
+              tracking_uri="sqlite:///mlruns.db",
+              reference_df=ref_df,
+              current_df=cur_df,
+              force_retrain=force,
+          )
+          Path("drift_report.json").write_text(
+              json.dumps(
+                  {
+                      "status": res.status,
+                      "max_psi": res.drift_report.max_psi,
+                      "retrain_triggered": res.drift_report.retrain_triggered,
+                  },
+                  indent=2,
+              ),
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload drift evaluation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: drift-evaluation-report
+          path: drift_report.json
